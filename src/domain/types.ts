@@ -1,0 +1,86 @@
+/** A filament spool in the user's price list. Prices are in PHP. */
+export interface Filament {
+  id: string;
+  brand: string;
+  /** Material type, e.g. PLA, PETG, ABS. */
+  type: string;
+  color: string;
+  /** Net filament weight of the spool in grams (e.g. 1000 for a 1 kg spool). */
+  spoolWeightG: number;
+  /** Current purchase price of one spool in PHP. */
+  spoolPrice: number;
+  /** ISO timestamp of the last price edit. */
+  updatedAt: string;
+}
+
+export type RateMode = 'auto' | 'manual';
+
+export interface Settings {
+  /** 'auto' follows the published meralco-rate.json; 'manual' uses the typed-in rate. */
+  meralcoRateMode: RateMode;
+  /** Meralco all-in residential rate in PHP per kWh. */
+  meralcoRatePerKwh: number;
+  /** Free-text label for which billing month the rate applies to. */
+  meralcoRateLabel: string;
+  /** When the auto-updated rate was last confirmed against Meralco (ISO), or '' if never. */
+  meralcoRateCheckedAt: string;
+  /** Markup applied on top of filament cost, in percent. */
+  filamentMarkupPct: number;
+  /** Average power draw of the printer in watts while printing. */
+  defaultPrinterWatts: number;
+  /** Printer model, shown next to the power input. */
+  printerName: string;
+}
+
+/** Shape of public/meralco-rate.json, written by scripts/update-meralco-rate.mjs. */
+export interface MeralcoRateFile {
+  ratePerKwh: number;
+  label: string;
+  sourceUrl: string;
+  checkedAt: string;
+}
+
+export interface FilamentLine {
+  filamentId: string;
+  grams: number;
+}
+
+export interface ProjectInput {
+  name: string;
+  lines: FilamentLine[];
+  printHours: number;
+  printMinutes: number;
+  printerWatts: number;
+}
+
+export interface LineCost {
+  filamentId: string;
+  label: string;
+  grams: number;
+  pricePerGram: number;
+  cost: number;
+}
+
+export interface CostBreakdown {
+  lines: LineCost[];
+  totalGrams: number;
+  filamentSubtotal: number;
+  markupPct: number;
+  markupAmount: number;
+  filamentTotal: number;
+  printHoursDecimal: number;
+  printerWatts: number;
+  energyKwh: number;
+  ratePerKwh: number;
+  electricityCost: number;
+  total: number;
+}
+
+/** A saved costing. The breakdown is a snapshot, so later price edits do not change history. */
+export interface SavedProject {
+  id: string;
+  createdAt: string;
+  name: string;
+  meralcoRateLabel: string;
+  breakdown: CostBreakdown;
+}

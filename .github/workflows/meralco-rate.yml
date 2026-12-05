@@ -1,0 +1,66 @@
+name: Update Meralco rate & deploy
+
+on:
+  schedule:
+    # Daily at 01:17 UTC (09:17 Manila). Meralco announces new rates around the 10th–12th.
+    - cron: '17 1 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit the refreshed public/meralco-rate.json
+  pages: write
+  id-token: write
+
+concurrency:
+  group: meralco-rate-deploy
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check Meralco for the latest rate
+        id: rate
+        continue-on-error: true
+        run: node scripts/update-meralco-rate.mjs
+
+      - name: Warn if the rate could not be read
+        if: steps.rate.outcome == 'failure'
+        run: echo "::warning::Could not read the Meralco rate today; the app keeps the last known rate. Check scripts/meralco-parser.mjs against Meralco's current advisory page."
+
+      - name: Commit updated rate
+        if: steps.rate.outcome == 'success'
+        run: |
+          if git diff --quiet -- public/meralco-rate.json; then
+            echo "No change."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898900+github-actions[bot]@users.noreply.github.com"
+            git add public/meralco-rate.json
+            git commit -m "chore: update Meralco rate"
+            git push
+          fi
+
+      - run: npm test
+      - run: npm run build
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
