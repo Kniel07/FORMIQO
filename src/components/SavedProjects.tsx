@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { SavedProject } from '../domain/types';
 import { formatNumber, formatPeso } from '../domain/format';
 import { CostBreakdownCard } from './CostBreakdownCard';
+import { ConfirmButton } from './ConfirmButton';
 
 interface Props {
   projects: SavedProject[];
@@ -44,12 +45,9 @@ export function SavedProjects({ projects, onDelete }: Props) {
               <button className="btn small" aria-expanded={open} onClick={() => setOpenId(open ? null : p.id)}>
                 {open ? 'Hide details' : 'Show details'}
               </button>
-              <button
-                className="btn small danger"
-                onClick={() => window.confirm(`Delete "${p.name}"?`) && onDelete(p.id)}
-              >
+              <ConfirmButton onConfirm={() => onDelete(p.id)} confirmLabel="Delete?" ariaLabel={`Delete ${p.name}`}>
                 Delete
-              </button>
+              </ConfirmButton>
             </div>
             {open && <CostBreakdownCard breakdown={p.breakdown} rateLabel={p.meralcoRateLabel} title="Details" />}
           </section>

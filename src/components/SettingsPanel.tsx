@@ -7,6 +7,7 @@ import { formatPeso } from '../domain/format';
 import type { Backup } from '../storage/storage';
 import { parseBackup } from '../storage/storage';
 import { NumberField } from './NumberField';
+import { ConfirmButton } from './ConfirmButton';
 
 interface Props {
   settings: Settings;
@@ -39,15 +40,12 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
     setBackupMsg({ kind: 'ok', text: 'Backup downloaded.' });
   };
 
+  const [pending, setPending] = useState<Backup | null>(null);
+
   const importBackup = async (file: File) => {
     try {
-      const backup = parseBackup(await file.text());
-      if (!window.confirm('Replace all current filaments, settings and saved projects with this backup?')) return;
-      onRestore(backup);
-      setBackupMsg({
-        kind: 'ok',
-        text: `Restored ${backup.filaments.length} filaments and ${backup.projects.length} projects.`,
-      });
+      setPending(parseBackup(await file.text()));
+      setBackupMsg(null);
     } catch (err) {
       setBackupMsg({ kind: 'warn', text: err instanceof Error ? err.message : 'Could not read that file.' });
     } finally {
@@ -167,6 +165,28 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
             }}
           />
         </div>
+        {pending && (
+          <div className="confirm-box" role="alert">
+            <p className="small">
+              Replace everything with this backup ({pending.filaments.length} filaments, {pending.projects.length} projects)?
+              Your current data will be overwritten.
+            </p>
+            <div className="actions">
+              <ConfirmButton
+                className="btn small primary"
+                confirmLabel="Yes, replace"
+                onConfirm={() => {
+                  onRestore(pending);
+                  setBackupMsg({ kind: 'ok', text: `Restored ${pending.filaments.length} filaments and ${pending.projects.length} projects.` });
+                  setPending(null);
+                }}
+              >
+                Restore
+              </ConfirmButton>
+              <button className="btn small" onClick={() => setPending(null)}>Cancel</button>
+            </div>
+          </div>
+        )}
         {backupMsg && <p className={`${backupMsg.kind} small`} role="status">{backupMsg.text}</p>}
       </section>
     </div>

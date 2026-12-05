@@ -147,3 +147,5 @@ tr.editing { background: var(--accent-soft); }
 .segmented input { width: auto; padding: 0; }
 .field { align-content: start; }
 .grid-2, .grid-3 { align-items: start; }
+.btn.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
+.confirm-box { margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--accent-soft); display: grid; gap: 0.5rem; }

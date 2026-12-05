@@ -4,6 +4,7 @@ import { FILAMENT_TYPES } from '../domain/defaults';
 import { filamentLabel, pricePerGram } from '../domain/costing';
 import { formatPeso, newId } from '../domain/format';
 import { NumberField } from './NumberField';
+import { ConfirmButton } from './ConfirmButton';
 
 interface Props {
   filaments: Filament[];
@@ -53,10 +54,8 @@ export function FilamentLibrary({ filaments, onChange }: Props) {
   };
 
   const remove = (f: Filament) => {
-    if (window.confirm(`Delete ${filamentLabel(f)} from your price list?`)) {
-      onChange(filaments.filter((x) => x.id !== f.id));
-      if (editingId === f.id) resetForm();
-    }
+    onChange(filaments.filter((x) => x.id !== f.id));
+    if (editingId === f.id) resetForm();
   };
 
   const sorted = [...filaments].sort((a, b) => filamentLabel(a).localeCompare(filamentLabel(b)));
@@ -134,7 +133,7 @@ export function FilamentLibrary({ filaments, onChange }: Props) {
                     <td className="muted">{new Date(f.updatedAt).toLocaleDateString('en-PH')}</td>
                     <td className="row-actions">
                       <button className="btn small" onClick={() => startEdit(f)}>Edit</button>
-                      <button className="btn small danger" onClick={() => remove(f)}>Delete</button>
+                      <ConfirmButton onConfirm={() => remove(f)} confirmLabel="Delete?" ariaLabel={`Delete ${filamentLabel(f)}`}>Delete</ConfirmButton>
                     </td>
                   </tr>
                 ))}
