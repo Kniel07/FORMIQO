@@ -8,13 +8,13 @@ export const BAMBU_A1_AVG_WATTS = 95;
 
 /**
  * Meralco's published all-in rate for a typical residential customer,
- * November 2026 billing (₱15.5510/kWh). Meralco changes this monthly;
+ * December 2026 billing (₱15.59/kWh). Meralco changes this monthly;
  * update it in Settings when the new advisory comes out.
  */
 export const DEFAULT_SETTINGS: Settings = {
   meralcoRateMode: 'auto',
-  meralcoRatePerKwh: 15.551,
-  meralcoRateLabel: 'Nov 2026',
+  meralcoRatePerKwh: 15.59,
+  meralcoRateLabel: 'Dec 2026',
   meralcoRateCheckedAt: '',
   defaultWastePct: 10,
   defaultPrinterWatts: BAMBU_A1_AVG_WATTS,

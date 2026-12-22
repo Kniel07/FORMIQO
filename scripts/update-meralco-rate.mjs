@@ -4,7 +4,7 @@
 //   0 = file written (or unchanged); 2 = rate not found (file left untouched).
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { extractRate, findAdvisoryLinks, formatLabel, htmlToText } from './meralco-parser.mjs';
+import { extractAnyRate, findAdvisoryLinks, formatLabel, htmlToText } from './meralco-parser.mjs';
 
 const OUT = fileURLToPath(new URL('../public/meralco-rate.json', import.meta.url));
 const LISTING_PAGES = [
@@ -42,14 +42,14 @@ async function findLatest() {
     }
     diagnose(listing, html);
     // Listing pages usually show newest first; check the page itself, then its rate articles in order.
-    const direct = extractRate(htmlToText(html));
+    const direct = extractAnyRate(htmlToText(html));
     if (direct) return { ...direct, sourceUrl: listing };
     const links = findAdvisoryLinks(html, listing).slice(0, MAX_ARTICLES);
     console.log(`[meralco:diag] ${links.length} rate-related links: ${links.join(' ')}`);
     for (const url of links) {
       try {
         const page = await get(url);
-        const found = extractRate(htmlToText(page));
+        const found = extractAnyRate(htmlToText(page));
         if (found) return { ...found, sourceUrl: url };
         diagnose(url, page);
       } catch (err) {
