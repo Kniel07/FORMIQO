@@ -14,12 +14,12 @@ const petg: Filament = {
 };
 const settings: Settings = {
   meralcoRateMode: 'manual', meralcoRatePerKwh: 15.551, meralcoRateLabel: 'Nov 2026', meralcoRateCheckedAt: '',
-  filamentMarkupPct: 10, defaultPrinterWatts: 120, printerName: 'Test printer',
+  defaultWastePct: 10, defaultPrinterWatts: 120, printerName: 'Test printer',
   defaultMachineAllowance: 10, defaultLabor: 20, defaultPackaging: 10, defaultTargetMarginPct: 40,
 };
 const project = (over: Partial<ProjectInput> = {}): ProjectInput => ({
   name: 'Test', lines: [{ filamentId: 'pla', grams: 100 }],
-  printHours: 5, printMinutes: 0, printerWatts: 120,
+  printHours: 5, printMinutes: 0, printerWatts: 120, wastePct: 10,
   machineAllowance: 0, labor: 0, packaging: 0, targetMarginPct: 0, ...over,
 });
 
@@ -54,19 +54,19 @@ describe('filamentLabel', () => {
 });
 
 describe('calculateCost', () => {
-  it('adds 10% markup to filament and Meralco electricity', () => {
+  it('adds a 10% waste allowance to filament and Meralco electricity', () => {
     const r = calculateCost(project(), [pla], settings);
     expect(r.filamentSubtotal).toBeCloseTo(80); // 100 g × ₱0.80
-    expect(r.markupAmount).toBeCloseTo(8); // 10%
+    expect(r.wasteAmount).toBeCloseTo(8); // 10%
     expect(r.filamentTotal).toBeCloseTo(88);
     expect(r.energyKwh).toBeCloseTo(0.6); // 120 W × 5 h
     expect(r.electricityCost).toBeCloseTo(9.3306); // 0.6 × 15.551
     expect(r.total).toBeCloseTo(97.3306);
   });
 
-  it('does not apply markup to electricity', () => {
+  it('does not apply the waste allowance to electricity', () => {
     const r = calculateCost(project({ lines: [] }), [pla], settings);
-    expect(r.markupAmount).toBe(0);
+    expect(r.wasteAmount).toBe(0);
     expect(r.total).toBeCloseTo(r.electricityCost);
   });
 
@@ -78,12 +78,12 @@ describe('calculateCost', () => {
     );
     expect(r.totalGrams).toBe(150);
     expect(r.filamentSubtotal).toBeCloseTo(80 + 60);
-    expect(r.markupAmount).toBeCloseTo(14);
+    expect(r.wasteAmount).toBeCloseTo(14);
   });
 
-  it('respects a custom markup percentage', () => {
-    const r = calculateCost(project(), [pla], { ...settings, filamentMarkupPct: 25 });
-    expect(r.markupAmount).toBeCloseTo(20);
+  it('uses the per-project waste percentage', () => {
+    const r = calculateCost(project({ wastePct: 25 }), [pla], settings);
+    expect(r.wasteAmount).toBeCloseTo(20);
   });
 
   it('skips lines whose filament was deleted', () => {
@@ -94,9 +94,9 @@ describe('calculateCost', () => {
 
   it('treats negative or NaN inputs as zero', () => {
     const r = calculateCost(
-      project({ lines: [{ filamentId: 'pla', grams: -10 }], printHours: Number.NaN, printMinutes: -5 }),
+      project({ lines: [{ filamentId: 'pla', grams: -10 }], printHours: Number.NaN, printMinutes: -5, wastePct: Number.NaN }),
       [pla],
-      { ...settings, meralcoRatePerKwh: -1, filamentMarkupPct: Number.NaN },
+      { ...settings, meralcoRatePerKwh: -1 },
     );
     expect(r.total).toBe(0);
   });
@@ -105,9 +105,9 @@ describe('calculateCost', () => {
 describe('profit pricing (Dr. Doom reference: 60 g PLA+ at ₱0.85/g, 6 h)', () => {
   const plaPlus: Filament = { ...pla, id: 'pp', spoolPrice: 850, spoolWeightG: 1000 };
   // Rate chosen so 6 h matches the reference electricity of ₱11.03 at 120 W (0.72 kWh).
-  const ref = { ...settings, filamentMarkupPct: 0, meralcoRatePerKwh: 11.03 / 0.72 };
+  const ref = { ...settings, meralcoRatePerKwh: 11.03 / 0.72 };
   const input = project({
-    lines: [{ filamentId: 'pp', grams: 60 }], printHours: 6, printerWatts: 120,
+    lines: [{ filamentId: 'pp', grams: 60 }], printHours: 6, printerWatts: 120, wastePct: 0,
     machineAllowance: 10, labor: 20, packaging: 10, targetMarginPct: 40,
   });
 
@@ -145,5 +145,14 @@ describe('profit pricing (Dr. Doom reference: 60 g PLA+ at ₱0.85/g, 6 h)', () 
   it('caps margin at 95% so the price stays finite', () => {
     expect(priceForMargin(100, 100)).toBeCloseTo(2000);
     expect(priceForMargin(100, -10)).toBeCloseTo(100);
+  });
+});
+
+describe('waste allowance on the Dr. Doom reference', () => {
+  it('adds 10% of filament cost: ₱51.00 → ₱56.10', () => {
+    const plaPlus: Filament = { ...pla, id: 'pp', spoolPrice: 850, spoolWeightG: 1000 };
+    const r = calculateCost(project({ lines: [{ filamentId: 'pp', grams: 60 }], wastePct: 10 }), [plaPlus], settings);
+    expect(r.wasteAmount).toBeCloseTo(5.1);
+    expect(r.filamentTotal).toBeCloseTo(56.1);
   });
 });

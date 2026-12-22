@@ -27,10 +27,10 @@ export function CostBreakdownCard({ breakdown: b, rateLabel, title = 'Cost break
             <span>{formatPeso(l.cost)}</span>
           </div>
         ))}
-        {b.markupAmount > 0 && (
+        {b.wasteAmount > 0 && (
           <div className="row subtle">
-            <span>Filament markup ({formatNumber(b.markupPct)}%)</span>
-            <span>{formatPeso(b.markupAmount)}</span>
+            <span>Waste &amp; failed-print allowance ({formatNumber(b.wastePct)}%)</span>
+            <span>{formatPeso(b.wasteAmount)}</span>
           </div>
         )}
         <div className="row">
@@ -47,7 +47,7 @@ export function CostBreakdownCard({ breakdown: b, rateLabel, title = 'Cost break
           <span>Printing cost</span>
           <span>{formatPeso(b.printingCost)}</span>
         </div>
-        <small className="muted">Excludes labor, failed prints, machine depreciation, packaging and profit.</small>
+        <small className="muted">Excludes labor, machine depreciation, packaging and profit.</small>
       </div>
 
       <div className="breakdown-group">

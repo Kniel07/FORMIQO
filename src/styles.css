@@ -158,3 +158,4 @@ tr.editing { background: var(--accent-soft); }
 .scenarios td, .scenarios th { padding: 0.4rem 0.3rem; }
 .tester { display: grid; gap: 0.35rem; margin: 0.5rem 0 0.6rem; }
 .saved-prices { display: grid; justify-items: end; }
+.waste-row { margin-top: 0.5rem; }

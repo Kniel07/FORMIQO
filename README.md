@@ -4,16 +4,17 @@ A profit calculator for a Bambu Lab A1 3D printing business. It works out what a
 and what to sell it for.
 
 ```
-filament         = grams × (spool price ÷ spool weight)   (+ optional filament markup %)
+filament         = grams × (spool price ÷ spool weight)
++ waste allowance = filament × 10%   (failed prints, purge, spool ends; adjustable per project)
 electricity      = (watts ÷ 1000) × print hours × latest Meralco ₱/kWh
-PRINTING COST    = filament + electricity
+PRINTING COST    = filament + waste allowance + electricity
 + machine depreciation & maintenance allowance + labor / handling + packaging
 PRODUCTION COST  = printing cost + business costs
 SUGGESTED PRICE  = production cost ÷ (1 − target margin)
 profit           = price − production cost;  margin = profit ÷ price
 ```
 
-Example (Dr. Doom: 60 g PLA+ at ₱0.85/g, 6 h, no filament markup, electricity ₱11.03):
+Example (Dr. Doom: 60 g PLA+ at ₱0.85/g, 6 h, waste allowance set to 0%, electricity ₱11.03):
 printing cost ₱62.03 → + ₱10 machine + ₱20 labor + ₱10 packaging = ₱102.03 production cost →
 at 40% margin, suggested price **₱170.05**, profit ₱68.02. Profit excludes platform fees, taxes and delivery.
 
@@ -24,7 +25,7 @@ at 40% margin, suggested price **₱170.05**, profit ₱68.02. Profit excludes p
 | Calculator | Filament(s) and grams, print time, machine allowance, labor, packaging and target margin. Shows the suggested selling price, a price-scenarios table, a "try your own price" check, and the full cost breakdown. |
 | Filament Prices | Your price list: brand, type, colour, spool weight, current price. Edit a price whenever it changes. |
 | Saved Projects | History of saved costings. Prices are snapshotted, so later price changes don't rewrite old quotes. |
-| Settings | Meralco rate (Auto/Manual), printer and its wattage, filament markup %, default machine/labor/packaging/margin, backup/restore. |
+| Settings | Meralco rate (Auto/Manual), printer and its wattage, default waste allowance %, default machine/labor/packaging/margin, backup/restore. |
 
 Your data is saved in your browser (localStorage). Use **Settings → Download backup** to keep a copy or move it to another device.
 

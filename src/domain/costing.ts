@@ -32,9 +32,9 @@ export function energyKwh(watts: number, hours: number): number {
  * Full project costing.
  *
  *   filament subtotal = Σ grams × (spool price / spool weight)
- *   markup            = filament subtotal × markup %
+ *   waste allowance   = filament subtotal × waste %   (failed prints, purge, spool ends)
  *   electricity       = (watts / 1000) × print hours × Meralco PHP/kWh
- *   printing cost     = filament subtotal + markup + electricity
+ *   printing cost     = filament subtotal + waste allowance + electricity
  *   total (production)= printing cost + machine allowance + labor + packaging
  *   suggested price   = total ÷ (1 − target margin)
  *   estimated profit  = suggested price − total
@@ -67,9 +67,9 @@ export function calculateCost(
 
   const totalGrams = lines.reduce((sum, l) => sum + l.grams, 0);
   const filamentSubtotal = lines.reduce((sum, l) => sum + l.cost, 0);
-  const markupPct = safeNonNegative(settings.filamentMarkupPct);
-  const markupAmount = filamentSubtotal * (markupPct / 100);
-  const filamentTotal = filamentSubtotal + markupAmount;
+  const wastePct = safeNonNegative(input.wastePct);
+  const wasteAmount = filamentSubtotal * (wastePct / 100);
+  const filamentTotal = filamentSubtotal + wasteAmount;
 
   const printHoursDecimal = printTimeHours(input.printHours, input.printMinutes);
   const printerWatts = safeNonNegative(input.printerWatts);
@@ -90,8 +90,8 @@ export function calculateCost(
     lines,
     totalGrams,
     filamentSubtotal,
-    markupPct,
-    markupAmount,
+    wastePct,
+    wasteAmount,
     filamentTotal,
     printHoursDecimal,
     printerWatts,

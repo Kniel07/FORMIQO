@@ -130,11 +130,11 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
             />
           </div>
           <NumberField
-            label="Filament markup"
+            label="Waste & failed-print allowance"
             suffix="%"
-            value={settings.filamentMarkupPct}
-            onChange={(filamentMarkupPct) => onChange({ ...settings, filamentMarkupPct })}
-            hint="Added on top of the filament cost only"
+            value={settings.defaultWastePct}
+            onChange={(defaultWastePct) => onChange({ ...settings, defaultWastePct })}
+            hint="Default for new projects, as % of filament cost. Covers failed prints, purge and spool ends. Raise it per project for multicolour AMS lite prints."
           />
           <NumberField
             label="Default printer power"

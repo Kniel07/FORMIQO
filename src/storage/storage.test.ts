@@ -5,9 +5,9 @@ import { DEFAULT_SETTINGS } from '../domain/defaults';
 describe('parseSettings', () => {
   it('falls back to defaults for missing or wrong-typed fields', () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
-    expect(parseSettings({ meralcoRatePerKwh: '12', filamentMarkupPct: 15 })).toEqual({
+    expect(parseSettings({ meralcoRatePerKwh: '12', defaultWastePct: 15 })).toEqual({
       ...DEFAULT_SETTINGS,
-      filamentMarkupPct: 15,
+      defaultWastePct: 15,
     });
   });
 });
@@ -38,5 +38,12 @@ describe('parseBackup', () => {
     );
     expect(b.filaments).toHaveLength(1);
     expect(b.settings.meralcoRatePerKwh).toBe(14);
+  });
+});
+
+describe('legacy field migration', () => {
+  it('reads the old filamentMarkupPct as the waste allowance', () => {
+    expect(parseSettings({ filamentMarkupPct: 12 }).defaultWastePct).toBe(12);
+    expect(parseSettings({ filamentMarkupPct: 12, defaultWastePct: 15 }).defaultWastePct).toBe(15);
   });
 });

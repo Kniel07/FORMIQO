@@ -121,6 +121,15 @@ export function Calculator({ filaments, settings, onSave, onGoToFilaments }: Pro
               </div>
             );
           })}
+        <div className="grid-2 waste-row">
+            <NumberField
+              label="Waste allowance"
+              suffix="%"
+              value={input.wastePct}
+              onChange={(wastePct) => update({ wastePct })}
+              hint="Failed prints, purge and spool ends, as % of filament cost. Use 20–30%+ for multicolour AMS lite prints."
+            />
+          </div>
         </section>
 
         <section className="card">

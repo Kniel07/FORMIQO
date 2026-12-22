@@ -24,8 +24,11 @@ export interface Settings {
   meralcoRateLabel: string;
   /** When the auto-updated rate was last confirmed against Meralco (ISO), or '' if never. */
   meralcoRateCheckedAt: string;
-  /** Markup applied on top of filament cost, in percent. */
-  filamentMarkupPct: number;
+  /**
+   * Default waste & failed-print allowance, in percent of filament cost: covers failed prints,
+   * nozzle priming/purge and unusable spool ends. A cost, not profit.
+   */
+  defaultWastePct: number;
   /** Average power draw of the printer in watts while printing. */
   defaultPrinterWatts: number;
   /** Printer model, shown next to the power input. */
@@ -56,6 +59,8 @@ export interface ProjectInput {
   printHours: number;
   printMinutes: number;
   printerWatts: number;
+  /** Waste & failed-print allowance for this print, in percent of filament cost. */
+  wastePct: number;
   /** Machine depreciation & maintenance allowance for this print (PHP). */
   machineAllowance: number;
   /** Labor / handling (PHP). */
@@ -78,8 +83,8 @@ export interface CostBreakdown {
   lines: LineCost[];
   totalGrams: number;
   filamentSubtotal: number;
-  markupPct: number;
-  markupAmount: number;
+  wastePct: number;
+  wasteAmount: number;
   filamentTotal: number;
   printHoursDecimal: number;
   printerWatts: number;

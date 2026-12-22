@@ -37,7 +37,12 @@ export function parseSettings(v: unknown): Settings {
     defaultTargetMarginPct: isNum(v.defaultTargetMarginPct) ? v.defaultTargetMarginPct : DEFAULT_SETTINGS.defaultTargetMarginPct,
     meralcoRatePerKwh: isNum(v.meralcoRatePerKwh) ? v.meralcoRatePerKwh : DEFAULT_SETTINGS.meralcoRatePerKwh,
     meralcoRateLabel: isStr(v.meralcoRateLabel) ? v.meralcoRateLabel : DEFAULT_SETTINGS.meralcoRateLabel,
-    filamentMarkupPct: isNum(v.filamentMarkupPct) ? v.filamentMarkupPct : DEFAULT_SETTINGS.filamentMarkupPct,
+    // Older versions stored this as filamentMarkupPct.
+    defaultWastePct: isNum(v.defaultWastePct)
+      ? v.defaultWastePct
+      : isNum(v.filamentMarkupPct)
+        ? v.filamentMarkupPct
+        : DEFAULT_SETTINGS.defaultWastePct,
     defaultPrinterWatts: isNum(v.defaultPrinterWatts) ? v.defaultPrinterWatts : DEFAULT_SETTINGS.defaultPrinterWatts,
   };
 }
@@ -84,13 +89,16 @@ export function loadSettings(): Settings {
 
 /** Fill pricing fields missing from projects saved before the profit calculator existed. */
 export function normalizeProject(p: SavedProject): SavedProject {
-  const b = p.breakdown as Partial<SavedProject['breakdown']> & SavedProject['breakdown'];
+  const b = p.breakdown as Partial<SavedProject['breakdown']> &
+    SavedProject['breakdown'] & { markupPct?: unknown; markupAmount?: unknown };
   const num = (x: unknown) => (isNum(x) ? x : 0);
   return {
     ...p,
     breakdown: {
       ...b,
       printingCost: isNum(b.printingCost) ? b.printingCost : b.total,
+      wastePct: isNum(b.wastePct) ? b.wastePct : num(b.markupPct),
+      wasteAmount: isNum(b.wasteAmount) ? b.wasteAmount : num(b.markupAmount),
       machineAllowance: num(b.machineAllowance),
       labor: num(b.labor),
       packaging: num(b.packaging),
