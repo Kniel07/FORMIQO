@@ -40,12 +40,13 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # The runner image ships the Android SDK; accept licenses and add the platform we compile against.
-      - name: Android SDK platform
+      # The runner image ships the Android SDK. Accept licenses so Gradle can download the exact
+      # platform and build-tools versions it needs on its own.
+      - name: Accept Android SDK licenses
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-37"
+          "$SDKM" --list_installed 2>/dev/null | grep -E "platforms;|build-tools;" || true
 
       - run: npm ci
       - run: npm test
