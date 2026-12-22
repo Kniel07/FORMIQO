@@ -1,27 +1,30 @@
-# Formiqo · 3D Print Costing
+# Formiqo · 3D Print Costing & Pricing
 
-A web app that works out what a 3D print costs you, based on:
-
-- **Filament**: brand and type, grams used, and the current spool price you enter
-- **Filament markup**: 10% added to the filament cost (you can change this in Settings)
-- **Electricity**: printer power × print time × the **latest Meralco rate per kWh**
-- **Printer**: set up for a **Bambu Lab A1** (about 95 W average draw printing PLA)
+A profit calculator for a Bambu Lab A1 3D printing business. It works out what a print costs
+and what to sell it for.
 
 ```
-filament cost  = Σ grams × (spool price ÷ spool weight)
-markup         = filament cost × 10%
-electricity    = (watts ÷ 1000) × print hours × Meralco ₱/kWh
-TOTAL          = filament cost + markup + electricity
+filament         = grams × (spool price ÷ spool weight)   (+ optional filament markup %)
+electricity      = (watts ÷ 1000) × print hours × latest Meralco ₱/kWh
+PRINTING COST    = filament + electricity
++ machine depreciation & maintenance allowance + labor / handling + packaging
+PRODUCTION COST  = printing cost + business costs
+SUGGESTED PRICE  = production cost ÷ (1 − target margin)
+profit           = price − production cost;  margin = profit ÷ price
 ```
+
+Example (Dr. Doom: 60 g PLA+ at ₱0.85/g, 6 h, no filament markup, electricity ₱11.03):
+printing cost ₱62.03 → + ₱10 machine + ₱20 labor + ₱10 packaging = ₱102.03 production cost →
+at 40% margin, suggested price **₱170.05**, profit ₱68.02. Profit excludes platform fees, taxes and delivery.
 
 ## Features
 
 | Screen | What it does |
 | --- | --- |
-| Calculator | Pick filament(s) and grams (one row per colour for AMS prints), enter print time; see a live cost breakdown; save the project. |
+| Calculator | Filament(s) and grams, print time, machine allowance, labor, packaging and target margin. Shows the suggested selling price, a price-scenarios table, a \"try your own price\" check, and the full cost breakdown. |
 | Filament Prices | Your price list: brand, type, colour, spool weight, current price. Edit a price whenever it changes. |
 | Saved Projects | History of saved costings. Prices are snapshotted, so later price changes don't rewrite old quotes. |
-| Settings | Meralco rate (Auto/Manual), printer and its wattage, markup %, backup/restore. |
+| Settings | Meralco rate (Auto/Manual), printer and its wattage, filament markup %, default machine/labor/packaging/margin, backup/restore. |
 
 Your data is saved in your browser (localStorage). Use **Settings → Download backup** to keep a copy or move it to another device.
 

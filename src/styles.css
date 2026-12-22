@@ -149,3 +149,12 @@ tr.editing { background: var(--accent-soft); }
 .grid-2, .grid-3 { align-items: start; }
 .btn.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
 .confirm-box { margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--accent-soft); display: grid; gap: 0.5rem; }
+
+.pricing { border-color: var(--accent); }
+.eyebrow { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.suggested { font-size: clamp(2rem, 6vw, 2.6rem); font-weight: 800; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; margin: 0.15rem 0 0.5rem; }
+.mt { margin-top: 1rem; }
+.scenarios { margin-bottom: 0.75rem; }
+.scenarios td, .scenarios th { padding: 0.4rem 0.3rem; }
+.tester { display: grid; gap: 0.35rem; margin: 0.5rem 0 0.6rem; }
+.saved-prices { display: grid; justify-items: end; }

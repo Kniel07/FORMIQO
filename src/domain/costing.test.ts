@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { calculateCost, energyKwh, filamentLabel, pricePerGram, printTimeHours } from './costing';
+import {
+  calculateCost, energyKwh, filamentLabel, priceForMargin, pricePerGram, priceScenarios, printTimeHours, profitAt,
+} from './costing';
 import type { Filament, ProjectInput, Settings } from './types';
 
 const pla: Filament = {
@@ -13,10 +15,12 @@ const petg: Filament = {
 const settings: Settings = {
   meralcoRateMode: 'manual', meralcoRatePerKwh: 15.551, meralcoRateLabel: 'Nov 2026', meralcoRateCheckedAt: '',
   filamentMarkupPct: 10, defaultPrinterWatts: 120, printerName: 'Test printer',
+  defaultMachineAllowance: 10, defaultLabor: 20, defaultPackaging: 10, defaultTargetMarginPct: 40,
 };
 const project = (over: Partial<ProjectInput> = {}): ProjectInput => ({
   name: 'Test', lines: [{ filamentId: 'pla', grams: 100 }],
-  printHours: 5, printMinutes: 0, printerWatts: 120, ...over,
+  printHours: 5, printMinutes: 0, printerWatts: 120,
+  machineAllowance: 0, labor: 0, packaging: 0, targetMarginPct: 0, ...over,
 });
 
 describe('pricePerGram', () => {
@@ -95,5 +99,51 @@ describe('calculateCost', () => {
       { ...settings, meralcoRatePerKwh: -1, filamentMarkupPct: Number.NaN },
     );
     expect(r.total).toBe(0);
+  });
+});
+
+describe('profit pricing (Dr. Doom reference: 60 g PLA+ at ₱0.85/g, 6 h)', () => {
+  const plaPlus: Filament = { ...pla, id: 'pp', spoolPrice: 850, spoolWeightG: 1000 };
+  // Rate chosen so 6 h matches the reference electricity of ₱11.03 at 120 W (0.72 kWh).
+  const ref = { ...settings, filamentMarkupPct: 0, meralcoRatePerKwh: 11.03 / 0.72 };
+  const input = project({
+    lines: [{ filamentId: 'pp', grams: 60 }], printHours: 6, printerWatts: 120,
+    machineAllowance: 10, labor: 20, packaging: 10, targetMarginPct: 40,
+  });
+
+  it('separates printing cost from full production cost', () => {
+    const r = calculateCost(input, [plaPlus], ref);
+    expect(r.filamentTotal).toBeCloseTo(51);
+    expect(r.electricityCost).toBeCloseTo(11.03);
+    expect(r.printingCost).toBeCloseTo(62.03);
+    expect(r.total).toBeCloseTo(102.03);
+  });
+
+  it('suggests price = cost ÷ (1 − margin)', () => {
+    const r = calculateCost(input, [plaPlus], ref);
+    expect(r.suggestedPrice).toBeCloseTo(170.05);
+    expect(r.estimatedProfit).toBeCloseTo(68.02);
+  });
+
+  it('matches the reference scenario table', () => {
+    const cost = 102.03;
+    expect(profitAt(120, cost).profit).toBeCloseTo(17.97);
+    expect(profitAt(120, cost).marginPct).toBeCloseTo(14.98, 1);
+    expect(profitAt(150, cost).marginPct).toBeCloseTo(31.98, 1);
+    expect(profitAt(180, cost).marginPct).toBeCloseTo(43.32, 1);
+    expect(profitAt(200, cost).marginPct).toBeCloseTo(48.99, 1);
+    expect(profitAt(250, cost).marginPct).toBeCloseTo(59.19, 1);
+  });
+
+  it('builds round-number scenarios whose margin is at least the label', () => {
+    const rows = priceScenarios(102.03);
+    expect(rows.map((r) => r.price)).toEqual([130, 150, 180, 210, 260]);
+    rows.forEach((r, i) => expect(r.marginPct).toBeGreaterThanOrEqual([15, 30, 40, 50, 60][i]!));
+    expect(priceScenarios(0)).toEqual([]);
+  });
+
+  it('caps margin at 95% so the price stays finite', () => {
+    expect(priceForMargin(100, 100)).toBeCloseTo(2000);
+    expect(priceForMargin(100, -10)).toBeCloseTo(100);
   });
 });

@@ -30,6 +30,11 @@ export interface Settings {
   defaultPrinterWatts: number;
   /** Printer model, shown next to the power input. */
   printerName: string;
+  /** Per-print defaults for new projects (PHP), and the target profit margin in percent. */
+  defaultMachineAllowance: number;
+  defaultLabor: number;
+  defaultPackaging: number;
+  defaultTargetMarginPct: number;
 }
 
 /** Shape of public/meralco-rate.json, written by scripts/update-meralco-rate.mjs. */
@@ -51,6 +56,14 @@ export interface ProjectInput {
   printHours: number;
   printMinutes: number;
   printerWatts: number;
+  /** Machine depreciation & maintenance allowance for this print (PHP). */
+  machineAllowance: number;
+  /** Labor / handling (PHP). */
+  labor: number;
+  /** Packaging (PHP). */
+  packaging: number;
+  /** Profit as a share of the selling price, in percent (0 to 95). */
+  targetMarginPct: number;
 }
 
 export interface LineCost {
@@ -73,7 +86,24 @@ export interface CostBreakdown {
   energyKwh: number;
   ratePerKwh: number;
   electricityCost: number;
+  /** Printing cost only: filament total + electricity (excludes labor, machine, packaging, profit). */
+  printingCost: number;
+  machineAllowance: number;
+  labor: number;
+  packaging: number;
+  /** Total production cost: filament total + electricity + machine + labor + packaging. */
   total: number;
+  targetMarginPct: number;
+  /** Price that leaves the target margin: total ÷ (1 − margin). */
+  suggestedPrice: number;
+  estimatedProfit: number;
+}
+
+export interface PriceScenario {
+  price: number;
+  profit: number;
+  /** Profit ÷ price, in percent. */
+  marginPct: number;
 }
 
 /** A saved costing. The breakdown is a snapshot, so later price edits do not change history. */

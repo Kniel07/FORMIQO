@@ -5,6 +5,8 @@ import { emptyProject } from '../domain/defaults';
 import { formatPeso, newId } from '../domain/format';
 import { NumberField } from './NumberField';
 import { CostBreakdownCard } from './CostBreakdownCard';
+import { PricingCard } from './PricingCard';
+import { MAX_MARGIN_PCT } from '../domain/costing';
 
 interface Props {
   filaments: Filament[];
@@ -135,9 +137,38 @@ export function Calculator({ filaments, settings, onSave, onGoToFilaments }: Pro
             />
           </div>
         </section>
+
+        <section className="card">
+          <h2>Business costs (per print)</h2>
+          <div className="grid-3">
+            <NumberField
+              label="Machine allowance"
+              prefix="₱"
+              value={input.machineAllowance}
+              onChange={(machineAllowance) => update({ machineAllowance })}
+              hint="Depreciation & maintenance"
+            />
+            <NumberField label="Labor / handling" prefix="₱" value={input.labor} onChange={(labor) => update({ labor })} />
+            <NumberField label="Packaging" prefix="₱" value={input.packaging} onChange={(packaging) => update({ packaging })} />
+          </div>
+        </section>
+
+        <section className="card">
+          <h2>Pricing</h2>
+          <div className="grid-3">
+            <NumberField
+              label="Target profit margin"
+              suffix="%"
+              value={input.targetMarginPct}
+              onChange={(targetMarginPct) => update({ targetMarginPct: Math.min(targetMarginPct, MAX_MARGIN_PCT) })}
+              hint="Profit as a share of the selling price"
+            />
+          </div>
+        </section>
       </div>
 
       <aside className="stack sticky">
+        <PricingCard breakdown={breakdown} />
         <CostBreakdownCard breakdown={breakdown} rateLabel={settings.meralcoRateLabel} />
         <div className="actions">
           <button className="btn primary" disabled={!canSave} onClick={handleSave}>Save project</button>

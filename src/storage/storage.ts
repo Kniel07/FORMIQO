@@ -31,6 +31,10 @@ export function parseSettings(v: unknown): Settings {
     meralcoRateMode: v.meralcoRateMode === 'manual' || v.meralcoRateMode === 'auto' ? v.meralcoRateMode : DEFAULT_SETTINGS.meralcoRateMode,
     meralcoRateCheckedAt: isStr(v.meralcoRateCheckedAt) ? v.meralcoRateCheckedAt : DEFAULT_SETTINGS.meralcoRateCheckedAt,
     printerName: isStr(v.printerName) ? v.printerName : DEFAULT_SETTINGS.printerName,
+    defaultMachineAllowance: isNum(v.defaultMachineAllowance) ? v.defaultMachineAllowance : DEFAULT_SETTINGS.defaultMachineAllowance,
+    defaultLabor: isNum(v.defaultLabor) ? v.defaultLabor : DEFAULT_SETTINGS.defaultLabor,
+    defaultPackaging: isNum(v.defaultPackaging) ? v.defaultPackaging : DEFAULT_SETTINGS.defaultPackaging,
+    defaultTargetMarginPct: isNum(v.defaultTargetMarginPct) ? v.defaultTargetMarginPct : DEFAULT_SETTINGS.defaultTargetMarginPct,
     meralcoRatePerKwh: isNum(v.meralcoRatePerKwh) ? v.meralcoRatePerKwh : DEFAULT_SETTINGS.meralcoRatePerKwh,
     meralcoRateLabel: isStr(v.meralcoRateLabel) ? v.meralcoRateLabel : DEFAULT_SETTINGS.meralcoRateLabel,
     filamentMarkupPct: isNum(v.filamentMarkupPct) ? v.filamentMarkupPct : DEFAULT_SETTINGS.filamentMarkupPct,
@@ -78,9 +82,28 @@ export function loadSettings(): Settings {
   return parseSettings(readJson(STORAGE_KEYS.settings));
 }
 
+/** Fill pricing fields missing from projects saved before the profit calculator existed. */
+export function normalizeProject(p: SavedProject): SavedProject {
+  const b = p.breakdown as Partial<SavedProject['breakdown']> & SavedProject['breakdown'];
+  const num = (x: unknown) => (isNum(x) ? x : 0);
+  return {
+    ...p,
+    breakdown: {
+      ...b,
+      printingCost: isNum(b.printingCost) ? b.printingCost : b.total,
+      machineAllowance: num(b.machineAllowance),
+      labor: num(b.labor),
+      packaging: num(b.packaging),
+      targetMarginPct: num(b.targetMarginPct),
+      suggestedPrice: isNum(b.suggestedPrice) ? b.suggestedPrice : b.total,
+      estimatedProfit: num(b.estimatedProfit),
+    },
+  };
+}
+
 export function loadProjects(): SavedProject[] {
   const v = readJson(STORAGE_KEYS.projects);
-  return Array.isArray(v) ? v.filter(isSavedProject) : [];
+  return Array.isArray(v) ? v.filter(isSavedProject).map(normalizeProject) : [];
 }
 
 /** Full backup shape for export/import between browsers or devices. */
@@ -109,6 +132,6 @@ export function parseBackup(text: string): Backup {
     exportedAt: isStr(data.exportedAt) ? data.exportedAt : new Date().toISOString(),
     filaments: Array.isArray(data.filaments) ? data.filaments.filter(isFilament) : [],
     settings: parseSettings(data.settings),
-    projects: Array.isArray(data.projects) ? data.projects.filter(isSavedProject) : [],
+    projects: Array.isArray(data.projects) ? data.projects.filter(isSavedProject).map(normalizeProject) : [],
   };
 }

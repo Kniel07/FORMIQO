@@ -118,7 +118,7 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
       </section>
 
       <section className="card">
-        <h2>Printer &amp; costing defaults</h2>
+        <h2>Printer &amp; filament</h2>
         <div className="grid-2">
           <div className="field">
             <label htmlFor={printerId}>Printer</label>
@@ -142,6 +142,37 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
             value={settings.defaultPrinterWatts}
             onChange={(defaultPrinterWatts) => onChange({ ...settings, defaultPrinterWatts })}
             hint={`Used for new projects. Bambu Lab A1 averages about ${BAMBU_A1_AVG_WATTS} W printing PLA; use average draw, not the power supply rating.`}
+          />
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Defaults for new projects</h2>
+        <div className="grid-2">
+          <NumberField
+            label="Machine allowance"
+            prefix="₱"
+            value={settings.defaultMachineAllowance}
+            onChange={(defaultMachineAllowance) => onChange({ ...settings, defaultMachineAllowance })}
+            hint="Depreciation & maintenance per print"
+          />
+          <NumberField
+            label="Labor / handling"
+            prefix="₱"
+            value={settings.defaultLabor}
+            onChange={(defaultLabor) => onChange({ ...settings, defaultLabor })}
+          />
+          <NumberField
+            label="Packaging"
+            prefix="₱"
+            value={settings.defaultPackaging}
+            onChange={(defaultPackaging) => onChange({ ...settings, defaultPackaging })}
+          />
+          <NumberField
+            label="Target profit margin"
+            suffix="%"
+            value={settings.defaultTargetMarginPct}
+            onChange={(defaultTargetMarginPct) => onChange({ ...settings, defaultTargetMarginPct: Math.min(defaultTargetMarginPct, 95) })}
           />
         </div>
       </section>

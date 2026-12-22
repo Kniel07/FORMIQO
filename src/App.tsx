@@ -113,8 +113,9 @@ export default function App() {
       </main>
 
       <footer className="app-footer muted small">
-        Total = filament cost + {settings.filamentMarkupPct}% filament markup + electricity (W ÷ 1000 × hours × ₱/kWh).
-        Data is saved in this browser.
+        Production cost = filament{settings.filamentMarkupPct > 0 ? ` + ${settings.filamentMarkupPct}% markup` : ''} + electricity
+        (W ÷ 1000 × hours × ₱/kWh) + machine + labor + packaging. Suggested price = cost ÷ (1 − margin). Data is saved in
+        this browser.
       </footer>
     </div>
   );

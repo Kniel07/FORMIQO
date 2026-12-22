@@ -19,6 +19,10 @@ export const DEFAULT_SETTINGS: Settings = {
   filamentMarkupPct: 10,
   defaultPrinterWatts: BAMBU_A1_AVG_WATTS,
   printerName: 'Bambu Lab A1',
+  defaultMachineAllowance: 10,
+  defaultLabor: 20,
+  defaultPackaging: 10,
+  defaultTargetMarginPct: 40,
 };
 
 export const FILAMENT_TYPES = [
@@ -53,5 +57,9 @@ export function emptyProject(settings: Settings, firstFilamentId?: string): Proj
     printHours: 0,
     printMinutes: 0,
     printerWatts: settings.defaultPrinterWatts,
+    machineAllowance: settings.defaultMachineAllowance,
+    labor: settings.defaultLabor,
+    packaging: settings.defaultPackaging,
+    targetMarginPct: settings.defaultTargetMarginPct,
   };
 }

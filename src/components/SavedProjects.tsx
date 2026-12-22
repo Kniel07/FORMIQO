@@ -39,7 +39,10 @@ export function SavedProjects({ projects, onDelete }: Props) {
                   {formatNumber(p.breakdown.printHoursDecimal)} h
                 </p>
               </div>
-              <strong className="price">{formatPeso(p.breakdown.total)}</strong>
+              <div className="saved-prices">
+                <strong className="price">{formatPeso(p.breakdown.suggestedPrice)}</strong>
+                <small className="muted">cost {formatPeso(p.breakdown.total)}</small>
+              </div>
             </div>
             <div className="actions">
               <button className="btn small" aria-expanded={open} onClick={() => setOpenId(open ? null : p.id)}>

@@ -1,4 +1,7 @@
-import type { CostBreakdown, Filament, ProjectInput, Settings } from './types';
+import type { CostBreakdown, Filament, PriceScenario, ProjectInput, Settings } from './types';
+
+/** Highest margin allowed; at 100% the price would be infinite. */
+export const MAX_MARGIN_PCT = 95;
 
 /** Clamp to a finite, non-negative number; anything invalid becomes 0. */
 export function safeNonNegative(value: number): number {
@@ -31,7 +34,10 @@ export function energyKwh(watts: number, hours: number): number {
  *   filament subtotal = Σ grams × (spool price / spool weight)
  *   markup            = filament subtotal × markup %
  *   electricity       = (watts / 1000) × print hours × Meralco PHP/kWh
- *   total             = filament subtotal + markup + electricity
+ *   printing cost     = filament subtotal + markup + electricity
+ *   total (production)= printing cost + machine allowance + labor + packaging
+ *   suggested price   = total ÷ (1 − target margin)
+ *   estimated profit  = suggested price − total
  *
  * Values are kept at full precision; round only for display.
  * Lines whose filament no longer exists are skipped.
@@ -71,6 +77,15 @@ export function calculateCost(
   const ratePerKwh = safeNonNegative(settings.meralcoRatePerKwh);
   const electricityCost = kwh * ratePerKwh;
 
+  const machineAllowance = safeNonNegative(input.machineAllowance);
+  const labor = safeNonNegative(input.labor);
+  const packaging = safeNonNegative(input.packaging);
+  const printingCost = filamentTotal + electricityCost;
+  const total = printingCost + machineAllowance + labor + packaging;
+
+  const targetMarginPct = clampMargin(input.targetMarginPct);
+  const suggestedPrice = priceForMargin(total, targetMarginPct);
+
   return {
     lines,
     totalGrams,
@@ -83,6 +98,43 @@ export function calculateCost(
     energyKwh: kwh,
     ratePerKwh,
     electricityCost,
-    total: filamentTotal + electricityCost,
+    printingCost,
+    machineAllowance,
+    labor,
+    packaging,
+    total,
+    targetMarginPct,
+    suggestedPrice,
+    estimatedProfit: suggestedPrice - total,
   };
+}
+
+export function clampMargin(pct: number): number {
+  return Math.min(safeNonNegative(pct), MAX_MARGIN_PCT);
+}
+
+/** Selling price whose profit is `marginPct` of the price: cost ÷ (1 − margin). */
+export function priceForMargin(cost: number, marginPct: number): number {
+  return safeNonNegative(cost) / (1 - clampMargin(marginPct) / 100);
+}
+
+/** Profit and margin at a given selling price. Margin is 0 when the price is 0. */
+export function profitAt(price: number, cost: number): PriceScenario {
+  const p = safeNonNegative(price);
+  const profit = p - safeNonNegative(cost);
+  return { price: p, profit, marginPct: p > 0 ? (profit / p) * 100 : 0 };
+}
+
+/** Margins shown in the scenarios table. */
+export const SCENARIO_MARGINS = [15, 30, 40, 50, 60] as const;
+
+/**
+ * Round selling prices around the cost: for each scenario margin, the price is rounded
+ * up to the next ₱10 (so the real margin is never below the label), then profit and the
+ * actual margin are shown. Duplicate prices are dropped.
+ */
+export function priceScenarios(cost: number, margins: readonly number[] = SCENARIO_MARGINS): PriceScenario[] {
+  if (safeNonNegative(cost) === 0) return [];
+  const prices = margins.map((m) => Math.ceil(priceForMargin(cost, m) / 10) * 10);
+  return [...new Set(prices)].map((price) => profitAt(price, cost));
 }
