@@ -6,6 +6,7 @@ import { BAMBU_A1_AVG_WATTS } from '../domain/defaults';
 import { formatPeso } from '../domain/format';
 import type { Backup } from '../storage/storage';
 import { parseBackup } from '../storage/storage';
+import { isNativeApp, saveTextFile } from '../platform';
 import { NumberField } from './NumberField';
 import { ConfirmButton } from './ConfirmButton';
 
@@ -29,15 +30,17 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
   const fileRef = useRef<HTMLInputElement>(null);
   const [backupMsg, setBackupMsg] = useState<{ kind: 'ok' | 'warn'; text: string } | null>(null);
 
-  const exportBackup = () => {
-    const blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `formiqo-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setBackupMsg({ kind: 'ok', text: 'Backup downloaded.' });
+  const exportBackup = async () => {
+    try {
+      const done = await saveTextFile(
+        `formiqo-backup-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(buildBackup(), null, 2),
+      );
+      if (done) setBackupMsg({ kind: 'ok', text: isNativeApp() ? 'Backup ready. Save it somewhere safe.' : 'Backup downloaded.' });
+    } catch (err) {
+      console.error('[formiqo] Backup failed', err);
+      setBackupMsg({ kind: 'warn', text: 'Could not create the backup file.' });
+    }
   };
 
   const [pending, setPending] = useState<Backup | null>(null);
@@ -184,10 +187,10 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
       <section className="card">
         <h2>Backup</h2>
         <p className="muted small">
-          Your data is stored in this browser only. Download a backup to keep it safe or move it to another device.
+          Your data is stored on this device only. Download a backup to keep it safe or move it to another device.
         </p>
         <div className="actions">
-          <button className="btn" onClick={exportBackup}>Download backup</button>
+          <button className="btn" onClick={() => void exportBackup()}>{isNativeApp() ? 'Save / share backup' : 'Download backup'}</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>Restore from backup…</button>
           <input
             ref={fileRef}

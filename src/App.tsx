@@ -5,6 +5,7 @@ import { STORAGE_KEYS, loadFilaments, loadProjects, loadSettings, type Backup } 
 import { usePersistentState } from './storage/usePersistentState';
 import { useLatestMeralcoRate } from './storage/useLatestMeralcoRate';
 import { RateChip } from './components/RateStatus';
+import { isNativeApp } from './platform';
 import { Calculator } from './components/Calculator';
 import { FilamentLibrary } from './components/FilamentLibrary';
 import { SavedProjects } from './components/SavedProjects';
@@ -115,7 +116,7 @@ export default function App() {
       <footer className="app-footer muted small">
         Production cost = filament + waste allowance + electricity
         (W ÷ 1000 × hours × ₱/kWh) + machine + labor + packaging. Suggested price = cost ÷ (1 − margin). Data is saved in
-        this browser.
+        this {isNativeApp() ? 'app' : 'browser'}. Version {__APP_VERSION__}.
       </footer>
     </div>
   );

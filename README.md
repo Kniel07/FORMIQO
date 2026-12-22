@@ -82,3 +82,32 @@ src/
 scripts/       Meralco rate checker + parser (unit tested)
 public/        meralco-rate.json (kept current by the workflow)
 ```
+
+## Android app (APK)
+
+The same app is packaged for Android with [Capacitor](https://capacitorjs.com/) (`android/`).
+
+**Getting updates:** every push to `main` or a `claude/**` branch runs `.github/workflows/android-apk.yml`,
+which builds a signed APK and publishes it as a **GitHub Release** (`v1.0.<build number>`).
+
+1. On your phone, open the repository's **Releases** page in the GitHub app or a browser (signed in).
+2. Download `Formiqo-1.0.N.apk` and open it. The first time, allow "Install unknown apps" for that app.
+3. For updates, install the newer APK over the old one. **Your filaments, settings and saved projects are kept.**
+
+**Signing key:** every build is signed with the same key so updates install over the old app. The key is never
+committed. It lives in two repository secrets (Settings → Secrets and variables → Actions):
+`ANDROID_KEYSTORE_BASE64` (the keystore file, base64-encoded) and `ANDROID_KEYSTORE_PASSWORD`. Keep an offline
+copy of the keystore too: if it is lost, the next APK can only be installed after uninstalling the app
+(back up your data first).
+
+**Meralco rate in the app:** the app uses whichever is newer of the rate built into the APK and the online
+copy on GitHub Pages (if Pages is enabled), so with Pages on, new monthly rates arrive without reinstalling.
+
+**Backup:** Settings → *Save / share backup* opens Android's share sheet (save to Files or Drive, or send it to
+yourself). *Restore from backup* picks the file back up.
+
+Build locally (needs JDK 21 and the Android SDK):
+
+```bash
+npm run build && npx cap sync android && cd android && ./gradlew assembleRelease
+```

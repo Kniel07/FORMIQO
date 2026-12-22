@@ -14,10 +14,10 @@ export function rateStatusText(settings: Settings, check: RateCheck): { text: st
   if (age > STALE_AFTER_DAYS) {
     return { text: `Auto-update hasn't confirmed the rate in ${age} days. Please verify it.`, tone: 'warn' };
   }
-  return {
-    text: `Auto-updated · checked ${new Date(check.data.checkedAt).toLocaleDateString('en-PH')}`,
-    tone: 'ok',
-  };
+  const when = new Date(check.data.checkedAt).toLocaleDateString('en-PH');
+  return check.source === 'online'
+    ? { text: `Auto-updated · checked ${when}`, tone: 'ok' }
+    : { text: `Built-in rate · checked ${when}`, tone: 'ok' };
 }
 
 export function RateChip({ settings, check }: { settings: Settings; check: RateCheck }) {
