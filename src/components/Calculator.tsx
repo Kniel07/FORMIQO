@@ -20,7 +20,21 @@ export function Calculator({ filaments, settings, onSave, onGoToFilaments }: Pro
   const [input, setInput] = useState<ProjectInput>(() => emptyProject(settings, filaments[0]?.id));
   const [savedMsg, setSavedMsg] = useState('');
 
-  const breakdown = useMemo(() => calculateCost(input, filaments, settings), [input, filaments, settings]);
+  // Business costs are not shown here; they always come from Settings.
+  const breakdown = useMemo(
+    () =>
+      calculateCost(
+        {
+          ...input,
+          machineAllowance: settings.defaultMachineAllowance,
+          labor: settings.defaultLabor,
+          packaging: settings.defaultPackaging,
+        },
+        filaments,
+        settings,
+      ),
+    [input, filaments, settings],
+  );
   const update = (patch: Partial<ProjectInput>) => {
     setSavedMsg('');
     setInput((prev) => ({ ...prev, ...patch }));
@@ -147,20 +161,6 @@ export function Calculator({ filaments, settings, onSave, onGoToFilaments }: Pro
           </div>
         </section>
 
-        <section className="card">
-          <h2>Business costs (per print)</h2>
-          <div className="grid-3">
-            <NumberField
-              label="Machine allowance"
-              prefix="₱"
-              value={input.machineAllowance}
-              onChange={(machineAllowance) => update({ machineAllowance })}
-              hint="Depreciation & maintenance"
-            />
-            <NumberField label="Labor / handling" prefix="₱" value={input.labor} onChange={(labor) => update({ labor })} />
-            <NumberField label="Packaging" prefix="₱" value={input.packaging} onChange={(packaging) => update({ packaging })} />
-          </div>
-        </section>
 
         <section className="card">
           <h2>Pricing</h2>

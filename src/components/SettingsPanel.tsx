@@ -147,7 +147,10 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
       </section>
 
       <section className="card">
-        <h2>Defaults for new projects</h2>
+        <h2>Business costs (per print)</h2>
+        <p className="muted small">
+          Added to every print's production cost. They are not shown on the calculator, so change them here.
+        </p>
         <div className="grid-2">
           <NumberField
             label="Machine allowance"
@@ -169,8 +172,9 @@ export function SettingsPanel({ settings, onChange, rateCheck, onRefreshRate, bu
             onChange={(defaultPackaging) => onChange({ ...settings, defaultPackaging })}
           />
           <NumberField
-            label="Target profit margin"
+            label="Default target profit margin"
             suffix="%"
+            hint="Starting margin for new projects; you can change it on the calculator"
             value={settings.defaultTargetMarginPct}
             onChange={(defaultTargetMarginPct) => onChange({ ...settings, defaultTargetMarginPct: Math.min(defaultTargetMarginPct, 95) })}
           />
