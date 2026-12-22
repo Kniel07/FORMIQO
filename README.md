@@ -31,18 +31,19 @@ Your data is saved in your browser (localStorage). Use **Settings → Download b
 
 ## How the Meralco rate stays current
 
-Meralco has no public rate API, and browsers can't read meralco.com.ph directly. So:
+Meralco has no public rate API, and apps can't read meralco.com.ph directly. So:
 
 1. A scheduled GitHub Action (`.github/workflows/meralco-rate.yml`) runs **daily**. It runs
    `scripts/update-meralco-rate.mjs`, which reads Meralco's news and advisories pages, finds the
-   "overall rate for a typical household … ₱X per kWh", and saves it to `public/meralco-rate.json`.
-2. The Action then rebuilds the app and deploys it to GitHub Pages.
-3. The app loads `meralco-rate.json` when it opens, every 6 hours, and when you come back to the tab.
-   In **Auto** mode it uses that rate right away.
+   "overall rate for a typical household … ₱X per kWh", and commits it to `public/meralco-rate.json`.
+2. The app reads that file from this repository (raw.githubusercontent.com) when it opens, every 6 hours,
+   and when you come back to it, and uses the newer of that copy and the one built into the APK.
+   Each APK build also runs the checker, so a new APK ships with the latest rate it could find.
 
 Safeguards:
-- If the checker can't read Meralco's page, it **keeps the last known rate** and flags a warning on the Action run.
-- Rates outside ₱5 to ₱40 per kWh are rejected as mis-reads.
+- If the checker can't read Meralco's page, it **keeps the last known rate**, logs what it saw
+  (`[meralco:diag]` lines) and flags a warning on the Action run.
+- Rates outside ₱5 to ₱40 per kWh are rejected as misreads.
 - The app warns you if the rate hasn't been confirmed in 35 days.
 - Switch to **Manual** in Settings to type in a rate yourself at any time.
 
@@ -63,14 +64,6 @@ To check the rate by hand (needs internet access to meralco.com.ph):
 ```bash
 node scripts/update-meralco-rate.mjs
 ```
-
-## Deploy (GitHub Pages)
-
-1. Merge into `main`.
-2. In the repository, go to **Settings → Pages → Source** and choose **GitHub Actions**.
-   (Pages on a private repository needs a paid GitHub plan. Otherwise, make the repository public,
-   or host `dist/` on Netlify, Vercel, or Cloudflare Pages and keep the Action for the rate updates.)
-3. Run the **Update Meralco rate & deploy** workflow once from the Actions tab.
 
 ## Project structure
 
@@ -100,8 +93,8 @@ committed. It lives in two repository secrets (Settings → Secrets and variable
 copy of the keystore too: if it is lost, the next APK can only be installed after uninstalling the app
 (back up your data first).
 
-**Meralco rate in the app:** the app uses whichever is newer of the rate built into the APK and the online
-copy on GitHub Pages (if Pages is enabled), so with Pages on, new monthly rates arrive without reinstalling.
+**Meralco rate in the app:** the app uses whichever is newer of the rate built into the APK and the copy in
+this repository, so new monthly rates arrive without reinstalling.
 
 **Backup:** Settings → *Save / share backup* opens Android's share sheet (save to Files or Drive, or send it to
 yourself). *Restore from backup* picks the file back up.

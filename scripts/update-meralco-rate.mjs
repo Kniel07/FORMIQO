@@ -22,6 +22,15 @@ async function get(url) {
   return res.text();
 }
 
+/** Printed when nothing matched, so the parser can be adjusted to Meralco's real pages. */
+function diagnose(url, html) {
+  const text = htmlToText(html);
+  const snippets = [...text.matchAll(/.{0,160}kWh.{0,80}/gi)].slice(0, 5).map((m) => m[0]);
+  console.log(`[meralco:diag] ${url}: ${html.length} bytes HTML, ${text.length} chars text, ${snippets.length} "kWh" mentions`);
+  snippets.forEach((s) => console.log(`[meralco:diag]   …${s}…`));
+  if (text.length < 2000) console.log(`[meralco:diag]   very little text: page is probably rendered by JavaScript`);
+}
+
 async function findLatest() {
   for (const listing of LISTING_PAGES) {
     let html;
@@ -31,13 +40,18 @@ async function findLatest() {
       console.warn(`[meralco] ${err.message}`);
       continue;
     }
+    diagnose(listing, html);
     // Listing pages usually show newest first; check the page itself, then its rate articles in order.
     const direct = extractRate(htmlToText(html));
     if (direct) return { ...direct, sourceUrl: listing };
-    for (const url of findAdvisoryLinks(html, listing).slice(0, MAX_ARTICLES)) {
+    const links = findAdvisoryLinks(html, listing).slice(0, MAX_ARTICLES);
+    console.log(`[meralco:diag] ${links.length} rate-related links: ${links.join(' ')}`);
+    for (const url of links) {
       try {
-        const found = extractRate(htmlToText(await get(url)));
+        const page = await get(url);
+        const found = extractRate(htmlToText(page));
         if (found) return { ...found, sourceUrl: url };
+        diagnose(url, page);
       } catch (err) {
         console.warn(`[meralco] ${err.message}`);
       }
