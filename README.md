@@ -21,7 +21,7 @@ at 40% margin, suggested price **₱170.05**, profit ₱68.02. Profit excludes p
 
 | Screen | What it does |
 | --- | --- |
-| Calculator | Filament(s) and grams, print time, machine allowance, labor, packaging and target margin. Shows the suggested selling price, a price-scenarios table, a \"try your own price\" check, and the full cost breakdown. |
+| Calculator | Filament(s) and grams, print time, machine allowance, labor, packaging and target margin. Shows the suggested selling price, a price-scenarios table, a "try your own price" check, and the full cost breakdown. |
 | Filament Prices | Your price list: brand, type, colour, spool weight, current price. Edit a price whenever it changes. |
 | Saved Projects | History of saved costings. Prices are snapshotted, so later price changes don't rewrite old quotes. |
 | Settings | Meralco rate (Auto/Manual), printer and its wattage, filament markup %, default machine/labor/packaging/margin, backup/restore. |
